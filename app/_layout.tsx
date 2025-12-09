@@ -1,24 +1,27 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    checkLoginStatus();
+  }, []);
+
+  const checkLoginStatus = async () => {
+    const loggedIn = await AsyncStorage.getItem('isLoggedIn');
+    setIsLoggedIn(loggedIn === 'true');
+  };
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ title: 'Registro', headerShown: true }} />
+      <Stack.Screen name="cart" options={{ title: 'Carrito', headerShown: true }} />
+      <Stack.Screen name="profile" options={{ title: 'Perfil', headerShown: true }} />
+      <Stack.Screen name="admin" options={{ title: 'Administración', headerShown: true }} />
+      <Stack.Screen name="productos" options={{ title: 'Productos', headerShown: true }} />
+    </Stack>
   );
 }
